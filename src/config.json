@@ -40,6 +40,8 @@
   "CTS_ROOT_BUFFER": "sky130_fd_sc_hd__clkbuf_4",
   "CTS_CLK_BUFFERS": ["sky130_fd_sc_hd__clkbuf_4", "sky130_fd_sc_hd__clkbuf_2"],
 
+  "EXTRA_EXCLUDED_CELLS": ["sky130_fd_sc_hd__mux2_1", "sky130_fd_sc_hd__nor4_1", "sky130_fd_sc_hd__buf_1","sky130_fd_sc_hd__clkbuf_1"],
+
   "//": "Configuration docs: https://librelane.readthedocs.io/en/latest/reference/configuration.html",
 
   "//": "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
