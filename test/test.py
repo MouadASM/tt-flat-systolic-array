@@ -1,21 +1,3 @@
-"""
-test.py
-cocotb test for tt_um_mo_systolic, driven only through the Tiny Tapeout pins.
-
-The same protocol and checks as tb/tb_top.v, written in Python:
-  - one systolic step = 8 clock cycles; the phase (0..7) is read from uio_out[3:1]
-  - the host writes a for IPSP k on phase k, and b on phase num_cells
-  - the result of the previous step is read from uo_out on phases 1, 2 and 3
-
-Step-level model of the row (b moves right one IPSP per step, c moves left one per step):
-    y(s) = sum over k of a_k(s - k) * b(s - 2k)
-
-Tests:
-  1. test_reset             pin states straight after reset, and the phase counter
-  2. test_matrix_vector     y = A x for a banded matrix (Kung-Leiserson schedule)
-  3. test_extremes          largest and smallest products in every IPSP (accumulator range)
-  4. test_random_with_pauses  300 random steps with random pauses on uio_in[4]
-"""
 
 import os
 import random
@@ -34,9 +16,7 @@ MAX_VAL = (1 << (OPERAND_WIDTH - 1)) - 1  # 127
 # ------------------------------------------------------------------ helpers
 
 def num_cells(dut):
-    """Number of IPSPs. Read from the RTL (hold_a holds 8 bits per IPSP). Works whether the
-    top level is tt_um_mo_systolic itself (Vulkos) or the tb.v wrapper (Tiny Tapeout).
-    The gate-level netlist has no such register, so fall back to NUM_CELLS (default 3)."""
+   
     for path in (lambda: dut.hold_a, lambda: dut.user_project.hold_a):
         try:
             return len(path()) // OPERAND_WIDTH
@@ -46,13 +26,12 @@ def num_cells(dut):
 
 
 def to_signed(value, bits):
-    """Interpret the low `bits` bits of value as a two's-complement number."""
+   
     value &= (1 << bits) - 1
     return value - (1 << bits) if value >> (bits - 1) else value
 
 
 def make_clock(dut):
-    """20 ns clock (50 MHz). Works with cocotb 1.x (units=) and 2.x (unit=)."""
     try:
         return Clock(dut.clk, 20, unit="ns")
     except TypeError:
@@ -75,7 +54,6 @@ def phase_of(dut):
 
 
 def model_y(t, a_op, b_op, n):
-    """Step-level model: y(t) = sum over k of a_k(t - k) * b(t - 2k)."""
     acc = 0
     for k in range(n):
         if t - 2 * k >= 0:
@@ -84,12 +62,7 @@ def model_y(t, a_op, b_op, n):
 
 
 async def run_steps(dut, a_op, b_op, last_step, n, rng=None, pause_from=None):
-    """Drive the operands and read the results, exactly as a host on the pins would.
-
-    a_op[(s, k)] = a for IPSP k on step s, b_op[s] = b on step s (missing entries are 0).
-    Pins are driven and sampled on falling edges, half a cycle away from the active edge.
-    Returns ({step: y}, sign_errors, pauses).
-    """
+  
     y_seen = {}
     sign_errors = 0
     pauses = 0
@@ -145,7 +118,6 @@ def seeded_rng():
 
 @cocotb.test()
 async def test_reset(dut):
-    """After reset: outputs 0, phase 0, the right pins enabled, and the phase counts 0..7."""
     await start_and_reset(dut)
 
     assert int(dut.uio_oe.value) == 0b0000_1111, "uio_oe must enable uio[3:0] as outputs"
@@ -163,7 +135,6 @@ async def test_reset(dut):
 
 @cocotb.test()
 async def test_matrix_vector(dut):
-    """y = A x for an M x M banded matrix with num_cells diagonals."""
     n = num_cells(dut)
     m_size = 6
     rng = seeded_rng()
@@ -196,7 +167,7 @@ async def test_matrix_vector(dut):
 
 @cocotb.test()
 async def test_extremes(dut):
-    """Largest and smallest products in every IPSP at once (checks the accumulator width)."""
+
     n = num_cells(dut)
     await start_and_reset(dut)
 
@@ -229,7 +200,6 @@ async def test_extremes(dut):
 
 @cocotb.test()
 async def test_random_with_pauses(dut):
-    """300 random steps (about 1 in 8 operands forced to -128), with random pauses."""
     n = num_cells(dut)
     steps = 300
     rng = seeded_rng()
