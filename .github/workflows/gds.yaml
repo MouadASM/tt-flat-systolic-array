@@ -13,10 +13,6 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Build GDS
-        uses: TinyTapeout/tt-gds-action@ttsky26d
-        with:
-          pdk: sky130A
 
   precheck:
     needs: gds
