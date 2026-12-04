@@ -6,21 +6,16 @@ jobs:
     steps:
       - name: Checkout repo
         uses: actions/checkout@v6
+
+      - name: Install Icarus and Verilator
+        run: sudo apt-get update && sudo apt-get install -y iverilog verilator
+
+      - name: Lint and run my Verilog testbenches
+        run: make test
+
+      - name: Upload test logs
+        if: always()
+        uses: actions/upload-artifact@v7
         with:
-          submodules: recursive
-
-      - name: Install iverilog
-        shell: bash
-        run: sudo apt-get update && sudo apt-get install -y iverilog
-
-      # Set Python up and install cocotb
-      - name: Setup python
-        uses: actions/setup-python@v6
-        with:
-          python-version: '3.11'
-
-      - name: Install Python packages
-        shell: bash
-        run: pip install -r test/requirements.txt
-
-    
+          name: test-logs
+          path: build/*.log
